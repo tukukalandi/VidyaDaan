@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { where } from 'firebase/firestore';
-import { BookOpen, Home as HomeIcon, ChevronRight, FolderOpen, Loader2, Plus } from 'lucide-react';
+import { BookOpen, Home as HomeIcon, ChevronRight, FolderOpen, Loader2 } from 'lucide-react';
 import { getStudyMaterials, StudyMaterial } from '@/lib/db';
 import { getSubjectsForClass, subjectsMatch } from '@/lib/curriculum';
 import { ChapterLinksList } from '@/components/ui/ChapterLinksList';
-import { useStore } from '@/store/useStore';
 
 export function SubjectDetails() {
   const { classId, subjectId } = useParams();
-  const { isAdmin } = useStore();
   const classNum = parseInt(classId || '1', 10);
   const classLabel = `Class ${classNum}`;
   const subjectName = decodeURIComponent(subjectId || '');
@@ -58,7 +56,6 @@ export function SubjectDetails() {
   }, [materials, selectedType]);
 
   const siblingSubjects = useMemo(() => getSubjectsForClass(classNum), [classNum]);
-  const addHref = `/admin/materials/add?class=${encodeURIComponent(classLabel)}&subject=${encodeURIComponent(subjectName)}`;
   const headingTitle = selectedType !== 'All' ? selectedType : subjectName;
 
   return (
@@ -97,16 +94,6 @@ export function SubjectDetails() {
               </p>
             </div>
           </div>
-
-          {isAdmin && (
-            <Link
-              to={addHref}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#1C1536] hover:bg-[#2D2254] dark:bg-[#F3F0FF] dark:text-[#1C1536] whitespace-nowrap shrink-0 self-start sm:self-center"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Chapter Link
-            </Link>
-          )}
         </div>
 
         {/* Subject switcher */}
@@ -179,21 +166,11 @@ export function SubjectDetails() {
             <p className="text-sm text-[#6B6880] dark:text-[#9C98B8] max-w-md mx-auto">
               Resources for {classLabel} {subjectName} will appear here as numbered cards once published.
             </p>
-            {isAdmin && (
-              <Link
-                to={addHref}
-                className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#7C4DFF] to-[#A855F7]"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Upload First Link
-              </Link>
-            )}
           </div>
         ) : (
           <ChapterLinksList
             items={filtered}
             showTypeLabel={selectedType === 'All'}
-            isAdmin={isAdmin}
           />
         )}
       </div>

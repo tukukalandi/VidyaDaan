@@ -6,7 +6,6 @@ import {
   Leaf,
   Home as HomeIcon,
   ChevronRight,
-  Plus,
   Loader2,
   FolderOpen,
   ArrowRight,
@@ -28,7 +27,6 @@ import {
   getSubjectTheme,
   subjectsMatch,
 } from '@/lib/curriculum';
-import { useStore } from '@/store/useStore';
 
 function renderSubjectIcon(subject: string) {
   const lower = subject.toLowerCase();
@@ -41,7 +39,6 @@ function renderSubjectIcon(subject: string) {
 export function Home() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAdmin } = useStore();
 
   const [materials, setMaterials] = useState<StudyMaterial[]>([]);
   const [loading, setLoading] = useState(true);
@@ -130,7 +127,7 @@ export function Home() {
     const orderedNames: string[] = [];
     // Include predefined order first
     for (const def of RESOURCE_CATEGORY_CARDS) {
-      if (map.has(def.name) || (isAdmin && RESOURCE_CATEGORY_CARDS.slice(0, 16).some((c) => c.name === def.name))) {
+      if (map.has(def.name)) {
         orderedNames.push(def.name);
       }
     }
@@ -145,7 +142,7 @@ export function Home() {
       categoryName: name,
       items: map.get(name) || [],
     }));
-  }, [classSubjectMaterials, isAdmin]);
+  }, [classSubjectMaterials]);
 
   // Materials matching Subject + Class + Resource Category (Step 3: chapter cards!)
   const chapterMaterials = useMemo(() => {
@@ -165,15 +162,6 @@ export function Home() {
   const subjectTheme = getSubjectTheme(selectedSubject);
   const SubjectIcon = renderSubjectIcon(selectedSubject);
   const CategoryIcon = getCategoryIcon(selectedType);
-
-  const adminAddHref = useMemo(() => {
-    const p = new URLSearchParams();
-    if (selectedSubject) p.set('subject', selectedSubject);
-    if (selectedClassLabel) p.set('class', selectedClassLabel);
-    if (selectedType) p.set('type', selectedType);
-    const qs = p.toString();
-    return qs ? `/admin/materials/add?${qs}` : '/admin/materials/add';
-  }, [selectedSubject, selectedClassLabel, selectedType]);
 
   return (
     <div className="bg-white dark:bg-[#0B0B14] min-h-[calc(100vh-112px)]">
@@ -249,16 +237,6 @@ export function Home() {
                   </p>
                 </div>
               </div>
-
-              {isAdmin && (
-                <Link
-                  to={adminAddHref}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#1C1536] hover:bg-[#2D2254] dark:bg-[#F3F0FF] dark:text-[#1C1536] whitespace-nowrap shrink-0 self-start sm:self-center"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Add Chapter Link
-                </Link>
-              )}
             </div>
 
             {loading ? (
@@ -272,27 +250,15 @@ export function Home() {
                 <h2 className="text-base font-semibold text-[#151326] dark:text-white mb-1">
                   No chapters uploaded in {selectedType} yet
                 </h2>
-                <p className="text-sm text-[#6B6880] dark:text-[#9C98B8] mb-5">
-                  {isAdmin
-                    ? 'Add chapter links for this card from the Admin portal.'
-                    : 'Choose another card or check back soon.'}
+                <p className="text-sm text-[#6B6880] dark:text-[#9C98B8]">
+                  Choose another card or check back soon.
                 </p>
-                {isAdmin && (
-                  <Link
-                    to={adminAddHref}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#7C4DFF] to-[#A855F7]"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    Add Chapter Link
-                  </Link>
-                )}
               </div>
             ) : (
               <ChapterLinksList
                 items={chapterMaterials}
                 showSubjectLabel={!selectedSubject}
                 showTypeLabel={false}
-                isAdmin={isAdmin}
               />
             )}
           </>
@@ -318,16 +284,6 @@ export function Home() {
                   </p>
                 </div>
               </div>
-
-              {isAdmin && (
-                <Link
-                  to={adminAddHref}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#1C1536] hover:bg-[#2D2254] dark:bg-[#F3F0FF] dark:text-[#1C1536] whitespace-nowrap shrink-0 self-start sm:self-center"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Add Link
-                </Link>
-              )}
             </div>
 
             {loading ? (
@@ -349,27 +305,13 @@ export function Home() {
                   {selectedSubject ? ` ${selectedSubject}` : ''} yet
                 </h2>
                 <p className="text-sm text-[#6B6880] dark:text-[#9C98B8] max-w-md mx-auto">
-                  {isAdmin
-                    ? 'Click Add Link above to upload links under NCERT Book, Book Solution, Worksheet, PPT, and more.'
-                    : 'Choose another class below or pick another subject from the top bar.'}
+                  Choose another class below or pick another subject from the top bar.
                 </p>
-                {isAdmin && (
-                  <Link
-                    to={adminAddHref}
-                    className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#7C4DFF] to-[#A855F7]"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    Add First Link
-                  </Link>
-                )}
               </div>
             ) : (
               <ResourceCategoryCards
                 cards={categoryCards}
                 onSelectCategory={(cat) => goTo(selectedSubject, selectedClass, cat)}
-                subject={selectedSubject}
-                classLabel={selectedClassLabel}
-                isAdmin={isAdmin}
               />
             )}
 
@@ -413,16 +355,6 @@ export function Home() {
                   </p>
                 </div>
               </div>
-
-              {isAdmin && (
-                <Link
-                  to={adminAddHref}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#1C1536] hover:bg-[#2D2254] dark:bg-[#F3F0FF] dark:text-[#1C1536] whitespace-nowrap shrink-0 self-start sm:self-center"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Add {selectedSubject} Link
-                </Link>
-              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -478,16 +410,6 @@ export function Home() {
                   </p>
                 </div>
               </div>
-
-              {isAdmin && (
-                <Link
-                  to="/admin/materials/add"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#1C1536] hover:bg-[#2D2254] dark:bg-[#F3F0FF] dark:text-[#1C1536] whitespace-nowrap shrink-0 self-start sm:self-center"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Upload Resource Link
-                </Link>
-              )}
             </div>
 
             {loading ? (

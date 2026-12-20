@@ -10,12 +10,10 @@ import {
   subjectsMatch,
 } from '@/lib/curriculum';
 import { ChapterLinksList } from '@/components/ui/ChapterLinksList';
-import { useStore } from '@/store/useStore';
 
 export function StudyMaterials() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isAdmin } = useStore();
 
   const [materials, setMaterials] = useState<StudyMaterial[]>([]);
   const [loading, setLoading] = useState(true);
@@ -232,7 +230,6 @@ export function StudyMaterials() {
             items={filtered}
             showSubjectLabel={!subjectFilter}
             showTypeLabel={!typeFilter}
-            isAdmin={isAdmin}
           />
         )}
       </div>

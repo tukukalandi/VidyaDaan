@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { where } from 'firebase/firestore';
-import { BookOpen, Home as HomeIcon, ChevronRight, Plus } from 'lucide-react';
+import { BookOpen, Home as HomeIcon, ChevronRight } from 'lucide-react';
 import { getStudyMaterials, StudyMaterial } from '@/lib/db';
 import { getSubjectsForClass, subjectsMatch } from '@/lib/curriculum';
-import { useStore } from '@/store/useStore';
 
 export function ClassDetails() {
   const { classId } = useParams();
-  const { isAdmin } = useStore();
   const classNum = parseInt(classId || '1', 10);
   const classLabel = `Class ${classNum}`;
   const subjects = getSubjectsForClass(classNum);
@@ -55,16 +53,6 @@ export function ClassDetails() {
               </p>
             </div>
           </div>
-
-          {isAdmin && (
-            <Link
-              to={`/admin/materials/add?class=${encodeURIComponent(classLabel)}`}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#1C1536] hover:bg-[#2D2254] dark:bg-[#F3F0FF] dark:text-[#1C1536] whitespace-nowrap shrink-0 self-start sm:self-center"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Chapter Link
-            </Link>
-          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

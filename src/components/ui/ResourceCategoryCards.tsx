@@ -13,9 +13,7 @@ import {
   PencilLine,
   ArrowRight,
   Eye,
-  Plus,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import type { StudyMaterial } from '@/lib/db';
 import { getResourceCategoryMeta, isSafeExternalUrl } from '@/lib/curriculum';
 
@@ -27,9 +25,6 @@ export interface ResourceCategoryCardItem {
 interface ResourceCategoryCardsProps {
   cards: ResourceCategoryCardItem[];
   onSelectCategory: (categoryName: string) => void;
-  subject: string;
-  classLabel: string;
-  isAdmin?: boolean;
 }
 
 export function getCategoryIcon(categoryName: string) {
@@ -52,9 +47,6 @@ export function getCategoryIcon(categoryName: string) {
 export function ResourceCategoryCards({
   cards,
   onSelectCategory,
-  subject,
-  classLabel,
-  isAdmin = false,
 }: ResourceCategoryCardsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -93,27 +85,13 @@ export function ResourceCategoryCards({
               </div>
             </div>
 
-            {count === 0 && isAdmin ? (
-              <Plus className="w-4 h-4 text-[#7D7A94] group-hover:text-[#6347E8] shrink-0" />
-            ) : isDirectSingleLink ? (
+            {isDirectSingleLink ? (
               <Eye className="w-4 h-4 text-[#7D7A94] group-hover:text-[#6347E8] dark:group-hover:text-[#A794FF] shrink-0" />
             ) : (
               <ArrowRight className="w-4 h-4 text-[#7D7A94] group-hover:text-[#6347E8] group-hover:translate-x-0.5 dark:group-hover:text-[#A794FF] transition-transform shrink-0" />
             )}
           </>
         );
-
-        if (count === 0 && isAdmin) {
-          return (
-            <Link
-              key={categoryName}
-              to={`/admin/materials/add?subject=${encodeURIComponent(subject)}&class=${encodeURIComponent(classLabel)}&type=${encodeURIComponent(categoryName)}`}
-              className={`${cardClasses} border-dashed opacity-80 hover:opacity-100`}
-            >
-              {inner}
-            </Link>
-          );
-        }
 
         if (isDirectSingleLink) {
           return (
