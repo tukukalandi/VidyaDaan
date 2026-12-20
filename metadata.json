@@ -1,0 +1,8 @@
+{
+  "name": "VidyaDaan",
+  "description": "A comprehensive educational portal for students with study materials, videos, and quizzes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

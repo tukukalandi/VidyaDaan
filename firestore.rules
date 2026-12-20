@@ -1,0 +1,226 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global primitive helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'tukukalandi@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation blueprint: Admin
+    function isValidAdmin(data) {
+      return data.email is string && data.email.size() > 0 && data.email.size() <= 254 &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.role is string && data.role == 'admin' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: StudyMaterial
+    function isValidStudyMaterial(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.description is string && data.description.size() <= 2000 &&
+        data.classLevel is string && data.classLevel.size() > 0 && data.classLevel.size() <= 50 &&
+        data.subject is string && data.subject.size() > 0 && data.subject.size() <= 100 &&
+        data.examType is string && data.examType.size() <= 100 &&
+        data.examName is string && data.examName.size() <= 200 &&
+        data.materialType is string && data.materialType.size() <= 100 &&
+        data.academicYear is string && data.academicYear.size() <= 20 &&
+        data.language is string && data.language.size() <= 50 &&
+        data.fileName is string && data.fileName.size() <= 255 &&
+        data.googleDriveUrl is string && data.googleDriveUrl.size() > 0 && data.googleDriveUrl.size() <= 2000 &&
+        data.googleDriveUrl.matches('^https?://.+') &&
+        data.googleDriveFileId is string && data.googleDriveFileId.size() <= 200 &&
+        data.isPublished is bool &&
+        data.tags is list && data.tags.size() <= 10 &&
+        (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 50)) &&
+        data.uploadedBy is string && data.uploadedBy.size() > 0 && data.uploadedBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: Video
+    function isValidVideo(data) {
+      return data.categoryType is string && data.categoryType.size() <= 100 &&
+        data.classOrExam is string && data.classOrExam.size() <= 100 &&
+        data.subject is string && data.subject.size() <= 100 &&
+        data.chapter is string && data.chapter.size() <= 200 &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.description is string && data.description.size() <= 2000 &&
+        data.videoUrl is string && data.videoUrl.size() > 0 && data.videoUrl.size() <= 2000 &&
+        data.videoUrl.matches('^https?://.+') &&
+        (!('thumbnailUrl' in data) || (data.thumbnailUrl is string && data.thumbnailUrl.size() <= 2000 && (data.thumbnailUrl.size() == 0 || data.thumbnailUrl.matches('^https?://.+')))) &&
+        data.status is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: Quiz
+    function isValidQuiz(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.classLevel is string && data.classLevel.size() <= 50 &&
+        data.subject is string && data.subject.size() <= 100 &&
+        data.chapter is string && data.chapter.size() <= 200 &&
+        data.topic is string && data.topic.size() <= 200 &&
+        data.htmlContent is string && data.htmlContent.size() <= 100000 &&
+        data.status is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Administrators collection (PII isolated to owner or admin)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(adminId) &&
+        isValidAdmin(incoming()) &&
+        incoming().keys().hasAll(['email', 'role', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(adminId) &&
+        isValidAdmin(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role', 'updatedAt']) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(adminId) && isAdmin();
+    }
+
+    // Study materials collection
+    match /studyMaterials/{materialId} {
+      allow get: if isValidId(materialId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(materialId) &&
+        isValidStudyMaterial(incoming()) &&
+        incoming().uploadedBy == request.auth.uid &&
+        incoming().keys().hasAll([
+          'title', 'description', 'classLevel', 'subject', 'examType', 'examName',
+          'materialType', 'academicYear', 'language', 'fileName', 'googleDriveUrl',
+          'googleDriveFileId', 'isPublished', 'tags', 'uploadedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'title', 'description', 'classLevel', 'subject', 'examType', 'examName',
+          'materialType', 'academicYear', 'language', 'fileName', 'googleDriveUrl',
+          'googleDriveFileId', 'isPublished', 'tags', 'uploadedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(materialId) &&
+        isValidStudyMaterial(incoming()) &&
+        incoming().uploadedBy == existing().uploadedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'description', 'classLevel', 'subject', 'examType', 'examName',
+          'materialType', 'academicYear', 'language', 'fileName', 'googleDriveUrl',
+          'googleDriveFileId', 'isPublished', 'tags', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(materialId) && isAdmin();
+    }
+
+    // Videos collection
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId) && (existing().status == true || isAdmin());
+      allow list: if existing().status == true || isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(videoId) &&
+        isValidVideo(incoming()) &&
+        incoming().keys().hasAll([
+          'categoryType', 'classOrExam', 'subject', 'chapter', 'title',
+          'description', 'videoUrl', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'categoryType', 'classOrExam', 'subject', 'chapter', 'title',
+          'description', 'videoUrl', 'thumbnailUrl', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(videoId) &&
+        isValidVideo(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'categoryType', 'classOrExam', 'subject', 'chapter', 'title',
+          'description', 'videoUrl', 'thumbnailUrl', 'status', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(videoId) && isAdmin();
+    }
+
+    // Quizzes collection
+    match /quizzes/{quizId} {
+      allow get: if isValidId(quizId) && (existing().status == true || isAdmin());
+      allow list: if existing().status == true || isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(quizId) &&
+        isValidQuiz(incoming()) &&
+        incoming().keys().hasAll([
+          'title', 'classLevel', 'subject', 'chapter', 'topic',
+          'htmlContent', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'title', 'classLevel', 'subject', 'chapter', 'topic',
+          'htmlContent', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(quizId) &&
+        isValidQuiz(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'classLevel', 'subject', 'chapter', 'topic',
+          'htmlContent', 'status', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(quizId) && isAdmin();
+    }
+  }
+}
