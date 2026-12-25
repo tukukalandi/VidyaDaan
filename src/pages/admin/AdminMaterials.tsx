@@ -170,7 +170,105 @@ export function AdminMaterials() {
           </select>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card List */}
+        <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-700">
+          {loading ? (
+            <div className="px-4 py-10 text-center text-sm text-slate-500">
+              Loading resource links...
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="px-4 py-10 text-center text-sm text-slate-500">
+              No resource links match your filters.
+            </div>
+          ) : (
+            filtered.map((material) => (
+              <div key={material.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm text-slate-900 dark:text-white leading-snug">
+                      {material.title}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      {material.examName || 'Direct single link'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => togglePublish(material.id!, material.isPublished)}
+                    className={`text-xs font-semibold shrink-0 px-2.5 py-1 rounded-full cursor-pointer ${
+                      material.isPublished
+                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                        : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                    }`}
+                  >
+                    {material.isPublished ? 'Published' : 'Draft'}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+                  <span className="font-medium">{material.subject}</span>
+                  <span className="text-slate-300 dark:text-slate-600">•</span>
+                  <span>{material.classLevel}</span>
+                  <span className="text-slate-300 dark:text-slate-600">•</span>
+                  <span>{getResourceCategoryMeta(material.materialType || 'Other').name}</span>
+                </div>
+
+                <div className="flex items-center justify-end gap-4 pt-1">
+                  {confirmDeleteId === material.id ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(material.id!)}
+                        className="text-xs font-semibold text-red-600 dark:text-red-400 py-1 px-2 cursor-pointer"
+                      >
+                        Confirm Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="text-xs text-slate-500 py-1 px-2 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {isSafeExternalUrl(material.googleDriveUrl) && (
+                        <a
+                          href={material.googleDriveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-[#6347E8] py-1"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          Open
+                        </a>
+                      )}
+                      <Link
+                        to={`/admin/materials/edit/${material.id}`}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-[#6347E8] py-1"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(material.id!)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400 py-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs font-medium border-b border-slate-200 dark:border-slate-700">

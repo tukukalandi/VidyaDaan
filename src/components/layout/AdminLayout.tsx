@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Outlet, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store/useStore';
 import {
@@ -11,6 +12,8 @@ import {
   Users,
   Tags,
   Loader2,
+  Menu,
+  X,
 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
@@ -20,6 +23,12 @@ export function AdminLayout() {
   const { user, isAdmin, authReady, setIsAdmin } = useStore();
   const location = useLocation();
   const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Close mobile sidebar drawer whenever route changes
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
 
   if (!authReady) {
     return (
@@ -52,15 +61,61 @@ export function AdminLayout() {
   const userInitial = (user.displayName || user.email || 'A').charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 flex">
-      {/* Sidebar */}
-      <aside className="w-64 bg-postal-red text-white flex flex-col shrink-0">
-        <div className="p-6 border-b border-white/10">
-          <h2 className="text-xl font-bold tracking-tight">VidyaDaan Admin</h2>
-          <p className="text-xs text-postal-yellow mt-1">Management Portal</p>
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 flex flex-col lg:flex-row">
+      {/* Mobile Top Header */}
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-3 h-14 px-4 bg-postal-red text-white shadow-sm">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="p-2 -ml-2 rounded-lg hover:bg-white/10 active:bg-white/20 transition-colors cursor-pointer"
+            aria-label="Open admin menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <span className="font-bold tracking-tight truncate">VidyaDaan Admin</span>
+        </div>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1 text-xs font-medium text-white/90 hover:text-white bg-white/10 px-3 py-1.5 rounded-full whitespace-nowrap shrink-0"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" />
+          Website
+        </Link>
+      </header>
+
+      {/* Mobile Backdrop Overlay */}
+      {sidebarOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px]"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar (Drawer on Mobile, Fixed Column on Desktop) */}
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 w-64 max-w-[82vw] bg-postal-red text-white flex flex-col shrink-0 transition-transform duration-200 ease-out lg:static lg:translate-x-0',
+          sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        )}
+      >
+        <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">VidyaDaan Admin</h2>
+            <p className="text-xs text-postal-yellow mt-0.5">Management Portal</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+            aria-label="Close admin menu"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
-        <nav className="flex-1 py-6 px-3 space-y-1">
+        <nav className="flex-1 overflow-y-auto py-4 sm:py-6 px-3 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive =
@@ -70,6 +125,7 @@ export function AdminLayout() {
               <Link
                 key={item.path}
                 to={item.path}
+                onClick={() => setSidebarOpen(false)}
                 className={cn(
                   'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
                   isActive
@@ -77,7 +133,7 @@ export function AdminLayout() {
                     : 'text-white/80 hover:bg-postal-red-light hover:text-white'
                 )}
               >
-                <Icon className="w-5 h-5" />
+                <Icon className="w-5 h-5 shrink-0" />
                 {item.label}
               </Link>
             );
@@ -108,24 +164,26 @@ export function AdminLayout() {
 
           <Link
             to="/"
+            onClick={() => setSidebarOpen(false)}
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors w-full"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-5 h-5 shrink-0" />
             Return to Website
           </Link>
           <button
+            type="button"
             onClick={handleLogout}
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/80 hover:bg-red-500/20 hover:text-red-100 transition-colors w-full cursor-pointer"
           >
-            <LogOut className="w-5 h-5" />
+            <LogOut className="w-5 h-5 shrink-0" />
             Logout
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        <div className="p-8">
+      <main className="flex-1 min-w-0 overflow-x-clip">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
           <Outlet />
         </div>
       </main>

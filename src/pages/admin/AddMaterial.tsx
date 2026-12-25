@@ -242,7 +242,7 @@ export function AddMaterial() {
         </div>
       )}
 
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8 space-y-6">
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 sm:p-6 lg:p-8 space-y-6">
         {/* Step 1: Subject -> Class -> Resource Card */}
         <div>
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4 pb-2 border-b border-slate-200 dark:border-slate-700">
@@ -433,12 +433,12 @@ export function AddMaterial() {
           </div>
         </div>
 
-        <div className="pt-5 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-end gap-3">
+        <div className="pt-5 border-t border-slate-200 dark:border-slate-700 flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => handleSave(false, false)}
             disabled={loading || !canSubmit}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer"
           >
             <Save className="w-4 h-4" />
             Save Draft
@@ -449,7 +449,7 @@ export function AddMaterial() {
               type="button"
               onClick={() => handleSave(true, true)}
               disabled={loading || !canSubmit}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F3F0FF] hover:bg-[#E6E0FF] text-[#4A35D1] text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#F3F0FF] hover:bg-[#E6E0FF] text-[#4A35D1] text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Publish & Add Another
@@ -460,7 +460,7 @@ export function AddMaterial() {
             type="button"
             onClick={() => handleSave(true, false)}
             disabled={loading || !canSubmit}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1C1536] hover:bg-[#2E2356] text-white text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1C1536] hover:bg-[#2E2356] text-white text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             {isEditMode ? 'Update & Publish' : 'Publish'}

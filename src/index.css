@@ -27,6 +27,11 @@
     --foreground: 250 38% 96%;
   }
 
+  html, body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: hsl(var(--background));

@@ -108,71 +108,127 @@ export function AdminDashboard() {
             </Link>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="bg-slate-50 dark:bg-slate-900/50 text-xs font-medium text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
-                  <th className="px-6 py-3">Title & Chapter</th>
-                  <th className="px-6 py-3">Subject & Class</th>
-                  <th className="px-6 py-3">Resource Card</th>
-                  <th className="px-6 py-3">Status</th>
-                  <th className="px-6 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                {recent.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-700/30">
-                    <td className="px-6 py-3.5">
-                      <div className="font-medium text-slate-900 dark:text-white">{item.title}</div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <>
+            {/* Mobile Card List */}
+            <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-700">
+              {recent.map((item) => (
+                <div key={item.id} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm text-slate-900 dark:text-white leading-snug">
+                        {item.title}
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                         {item.examName || 'General Resources'}
                       </div>
-                    </td>
-                    <td className="px-6 py-3.5 text-slate-700 dark:text-slate-300">
-                      <div>{item.subject}</div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">{item.classLevel}</div>
-                    </td>
-                    <td className="px-6 py-3.5 text-slate-600 dark:text-slate-300">
-                      {item.materialType}
-                    </td>
-                    <td className="px-6 py-3.5 text-xs font-medium">
-                      <span
-                        className={
-                          item.isPublished
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : 'text-amber-700 dark:text-amber-400'
-                        }
-                      >
-                        {item.isPublished ? 'Published' : 'Draft'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-3.5">
-                      <div className="flex items-center justify-end gap-3">
-                        {isSafeExternalUrl(item.googleDriveUrl) && (
-                          <a
-                            href={item.googleDriveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-slate-500 hover:text-postal-red dark:hover:text-postal-yellow"
-                            title="Open link"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                          </a>
-                        )}
-                        <Link
-                          to={`/admin/materials/edit/${item.id}`}
-                          className="text-slate-500 hover:text-postal-red dark:hover:text-postal-yellow"
-                          title="Edit"
+                    </div>
+                    <span
+                      className={`text-xs font-semibold shrink-0 ${
+                        item.isPublished
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-amber-700 dark:text-amber-400'
+                      }`}
+                    >
+                      {item.isPublished ? 'Published' : 'Draft'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+                    <span className="truncate">
+                      {item.subject} • {item.classLevel} • {item.materialType}
+                    </span>
+                    <div className="flex items-center gap-3 shrink-0">
+                      {isSafeExternalUrl(item.googleDriveUrl) && (
+                        <a
+                          href={item.googleDriveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-slate-500 hover:text-postal-red dark:hover:text-postal-yellow p-1"
+                          title="Open link"
                         >
-                          <Pencil className="w-4 h-4" />
-                        </Link>
-                      </div>
-                    </td>
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      )}
+                      <Link
+                        to={`/admin/materials/edit/${item.id}`}
+                        className="text-slate-500 hover:text-postal-red dark:hover:text-postal-yellow p-1"
+                        title="Edit"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-900/50 text-xs font-medium text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                    <th className="px-6 py-3">Title & Chapter</th>
+                    <th className="px-6 py-3">Subject & Class</th>
+                    <th className="px-6 py-3">Resource Card</th>
+                    <th className="px-6 py-3">Status</th>
+                    <th className="px-6 py-3 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                  {recent.map((item) => (
+                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-700/30">
+                      <td className="px-6 py-3.5">
+                        <div className="font-medium text-slate-900 dark:text-white">{item.title}</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          {item.examName || 'General Resources'}
+                        </div>
+                      </td>
+                      <td className="px-6 py-3.5 text-slate-700 dark:text-slate-300">
+                        <div>{item.subject}</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400">{item.classLevel}</div>
+                      </td>
+                      <td className="px-6 py-3.5 text-slate-600 dark:text-slate-300">
+                        {item.materialType}
+                      </td>
+                      <td className="px-6 py-3.5 text-xs font-medium">
+                        <span
+                          className={
+                            item.isPublished
+                              ? 'text-emerald-700 dark:text-emerald-400'
+                              : 'text-amber-700 dark:text-amber-400'
+                          }
+                        >
+                          {item.isPublished ? 'Published' : 'Draft'}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <div className="flex items-center justify-end gap-3">
+                          {isSafeExternalUrl(item.googleDriveUrl) && (
+                            <a
+                              href={item.googleDriveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-slate-500 hover:text-postal-red dark:hover:text-postal-yellow"
+                              title="Open link"
+                            >
+                              <ExternalLink className="w-4 h-4" />
+                            </a>
+                          )}
+                          <Link
+                            to={`/admin/materials/edit/${item.id}`}
+                            className="text-slate-500 hover:text-postal-red dark:hover:text-postal-yellow"
+                            title="Edit"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>
